@@ -1,0 +1,47 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        image: online-book-store-app
+        ports:
+            - "8000:9000"
+        volumes:
+            - .:/var/www
+        networks:
+            - store-network
+        depends_on:
+            - mysql
+
+    mysql:
+        image: mysql:8.0
+        environment:
+            MYSQL_DATABASE: online_book_store
+            MYSQL_USER: root
+            MYSQL_PASSWORD: Diva@2004
+            MYSQL_ROOT_PASSWORD: Diva@2004
+        ports:
+            - "3306:3306"
+        networks:
+            - store-network
+        volumes:
+            - mysql-data:/var/lib/mysql
+
+    nginx:
+        image: nginx:alpine
+        ports:
+            - "80:80"
+        volumes:
+            - .:/var/www
+            - ./docker-config/nginx/conf.d:/etc/nginx/conf.d
+        networks:
+            - store-network
+        depends_on:
+            - app
+
+networks:
+    store-network:
+        driver: bridge
+
+volumes:
+    mysql-data:
